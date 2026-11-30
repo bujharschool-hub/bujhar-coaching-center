@@ -1,0 +1,9 @@
+{
+  "name": "Bujhar coaching center",
+  "short_name": "Bujhar coaching center",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#1e1b4b",
+  "theme_color": "#1e1b4b",
+  "orientation": "portrait"
+}
