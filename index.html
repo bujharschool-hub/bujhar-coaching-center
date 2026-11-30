@@ -1591,5 +1591,71 @@
     applyBranding();
     enforceAdminLimit();
   </script>
-</body>
+<script>
+(function () {
+  function clearBujharLoginFields() {
+    localStorage.removeItem("bujhar_active_session");
+    localStorage.removeItem("bujhar_saved_id");
+    localStorage.removeItem("bujhar_saved_pass");
+    sessionStorage.clear();
+
+    const inputs = document.querySelectorAll("input");
+    inputs.forEach(function (inp) {
+      const type = (inp.type || "").toLowerCase();
+      const ph = (inp.placeholder || "").toLowerCase();
+      if (
+        type === "password" ||
+        type === "email" ||
+        ph.includes("email") ||
+        ph.includes("phone") ||
+        ph.includes("whatsapp") ||
+        ph.includes("পাসওয়ার্ড")
+      ) {
+        inp.value = "";
+        inp.setAttribute("autocomplete", type === "password" ? "new-password" : "off");
+      }
+    });
+  }
+
+  // পেজ বা অ্যাপ খুললেই পুরনো আইডি-পাসওয়ার্ড মুছে ফাঁকা করবে
+  window.addEventListener("DOMContentLoaded", clearBujharLoginFields);
+  window.addEventListener("pageshow", clearBujharLoginFields);
+  setTimeout(clearBujharLoginFields, 200);
+
+  // লগইন বাটনে ক্লিক করলে খালি ফিল্ড আটকাবে
+  document.addEventListener(
+    "click",
+    function (e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const btnText = (btn.innerText || "").toLowerCase();
+
+      if (btnText.includes("লগইন করুন") || btnText.includes("sign in")) {
+        const textInputs = Array.from(document.querySelectorAll("input")).filter(
+          (el) => el.offsetParent !== null && (el.type === "text" || el.type === "email" || el.type === "tel")
+        );
+        const passInput = Array.from(document.querySelectorAll('input[type="password"]')).find(
+          (el) => el.offsetParent !== null
+        );
+
+        const idVal = textInputs[0] ? textInputs[0].value.trim() : "";
+        const passVal = passInput ? passInput.value.trim() : "";
+
+        if (!idVal || !passVal) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert("নতুন করে আইডি এবং পাসওয়ার্ড লিখুন। খালি রেখে লগইনে যাওয়া যাবে না।");
+          return;
+        }
+      }
+
+      // Logout বাটনে ক্লিক করলে সব ক্লিয়ার করবে
+      if (btnText.includes("logout") || btnText.includes("লগ আউট")) {
+        setTimeout(clearBujharLoginFields, 100);
+      }
+    },
+    true
+  );
+})();
+</script></body>
 </html>
