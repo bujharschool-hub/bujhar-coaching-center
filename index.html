@@ -29,7 +29,6 @@
       justify-content: center; padding: 24px; text-align: center;
       animation: autoDismissSplash 0.35s ease 1.8s forwards;
     }
-    .splash-screen.fade-out { display: none !important; }
     @keyframes autoDismissSplash {
       to { opacity: 0; visibility: hidden; pointer-events: none; }
     }
@@ -141,7 +140,6 @@
     .badge-red { background: #fee2e2; color: #991b1b; }
     .badge-blue { background: #dbeafe; color: #1e40af; }
     .badge-amber { background: #fef3c7; color: #92400e; }
-    .badge-purple { background: #f3e8ff; color: #6b21a8; }
 
     .cred-box { background: #fefce8; border: 1px dashed #eab308; border-radius: 8px; padding: 7px 9px; margin-top: 6px; font-size: 11px; color: #713f12; }
     .camera-box {
@@ -157,7 +155,6 @@
       padding: 4px 12px; border-radius: 20px; font-weight: 600; white-space: nowrap;
     }
     .qr-id-card { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px; text-align: center; }
-    .q-img-preview { max-width: 100%; max-height: 180px; border-radius: 8px; margin-top: 8px; border: 1px solid #cbd5e1; display: block; }
 
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
@@ -207,7 +204,7 @@
 </head>
 <body>
 
-  <!-- SPLASH SCREEN (FEATURE 15) -->
+  <!-- SPLASH SCREEN -->
   <div id="splashScreen" class="splash-screen" onclick="this.style.display='none'">
     <div class="splash-logo-ring">
       <img id="splashLogoImg" alt="Bujhar coaching center Logo" />
@@ -218,7 +215,7 @@
     <small style="margin-top:14px; font-size:12px; color:#fde68a; font-weight:600;">প্রবেশ করতে ট্যাপ করুন</small>
   </div>
 
-  <!-- HARD LOCK SCREEN IF ADMINS > 3 (FEATURE 12) -->
+  <!-- HARD LOCK SCREEN IF ADMINS > 3 -->
   <div id="adminLockScreen" class="lock-screen hidden">
     <div style="font-size:48px; margin-bottom:12px;">🔒</div>
     <h2 style="color:#f87171; font-size:20px; margin-bottom:10px;">নিরাপত্তা লক: সর্বোচ্চ ৩ জন Admin অনুমোদিত!</h2>
@@ -228,7 +225,7 @@
     <button type="button" class="btn btn-danger" style="max-width:260px;" onclick="resetExcessAdmins()">অতিরিক্ত Admin মুছে ঠিক করুন</button>
   </div>
 
-  <!-- IN-APP LIVE CLASS & PDF PLAYER (FEATURE 13) -->
+  <!-- IN-APP LIVE CLASS & PDF PLAYER -->
   <div id="inAppPlayerOverlay" class="inapp-player-overlay">
     <div class="inapp-player-header">
       <div style="overflow:hidden;">
@@ -268,7 +265,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- 1. FIRST PAGE / AUTHENTICATION -->
+  <!-- 1. AUTHENTICATION -->
   <div id="authScreen" class="container">
     <div class="first-page-logo-card">
       <img id="authPageLogoImg" class="first-page-logo-img" alt="Bujhar coaching center Logo" />
@@ -277,14 +274,14 @@
     </div>
 
     <div class="card">
-      <h2>🔐 লগইন প্যানেল (Sign In)</h2>
+      <h2>🔐 লগইন ও অ্যাকাউন্ট প্যানেল</h2>
       <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Email ID, Phone Number অথবা WhatsApp Number দিয়ে লগইন করুন।
+        Email ID, Phone Number অথবা WhatsApp Number দিয়ে Sign In, Sign Up ও Forget Password করুন।
       </p>
 
       <div class="tabs">
         <button type="button" id="tabBtnLogin" class="tab-btn active" onclick="switchAuthTab('login', this)">Sign In (লগইন)</button>
-        <button type="button" id="tabBtnSignup" class="tab-btn" onclick="switchAuthTab('signup', this)">Admin Sign Up (সর্বোচ্চ ৩ জন)</button>
+        <button type="button" id="tabBtnSignup" class="tab-btn" onclick="switchAuthTab('signup', this)">Sign Up (নতুন সদস্য)</button>
         <button type="button" id="tabBtnForgot" class="tab-btn" onclick="switchAuthTab('forgot', this)">Forget Password</button>
       </div>
 
@@ -305,7 +302,7 @@
 
         <button type="submit" class="btn btn-primary">লগইন করুন (Sign In)</button>
         <div style="margin-top:12px; font-size:11px; color:var(--muted); background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
-          <strong>ডিফল্ট লগইন তথ্য (পাসওয়ার্ড: 1234):</strong><br/>
+          <strong>ডিফল্ট লগইন তথ্য (পাসওয়ার্ড: 1234 — পরবর্তীকালে ডিলিট করা যাবে):</strong><br/>
           • Admin (1/3): <code>admin@bujhar.com</code> বা <code>9800000001</code><br/>
           • Teacher: <code>teacher@bujhar.com</code> বা <code>9800000002</code><br/>
           • Student: <code>student@bujhar.com</code> বা <code>9800000003</code><br/>
@@ -315,12 +312,18 @@
 
       <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
         <div class="alert-info">
-          <strong>গুরুত্বপূর্ণ নিয়ম (১১ ও ১২):</strong><br/>
-          • এই অ্যাপে সর্বোচ্চ <strong>৩ জন মাত্র Admin</strong> রেজিস্ট্রেশন করতে পারবেন (বর্তমান Admin: <strong id="authAdminCountText">1/3</strong>)। ৩ জনের বেশি হলে অ্যাপ চলবে না।<br/>
-          • শুধুমাত্র <strong>Admin</strong> টিচার অ্যাড করতে পারবেন এবং <strong>Admin ও Teacher</strong> স্টুডেন্ট ও গার্জেন অ্যাড করতে পারবেন।
+          <strong>সাইন-আপ নিয়ম:</strong><br/>
+          • Admin সংখ্যা সর্বোচ্চ <strong>৩ জন</strong> পর্যন্ত হতে পারবে (বর্তমান Admin: <strong id="authAdminCountText">1/3</strong>)। ৩ জনের বেশি হলে অ্যাপ চলবে না।<br/>
+          • এখান থেকে Admin, Teacher বা Student অ্যাকাউন্ট তৈরি করতে পারেন এবং প্রয়োজনে <strong>সদস্য</strong> ট্যাব থেকে ডিলিট করতে পারেন।
         </div>
-        <label>পূর্ণ নাম (Admin Name)</label>
-        <input type="text" id="regName" placeholder="এডমিনের নাম লিখুন" required />
+        <label>অ্যাকাউন্টের ধরন (Role)</label>
+        <select id="regRole">
+          <option value="admin">Admin (সর্বোচ্চ ৩ জন)</option>
+          <option value="teacher">Teacher (টিচার)</option>
+          <option value="student">Student (স্টুডেন্ট)</option>
+        </select>
+        <label>পূর্ণ নাম</label>
+        <input type="text" id="regName" placeholder="পূর্ণ নাম লিখুন" required />
         <label>Email ID</label>
         <input type="email" id="regEmail" placeholder="example@gmail.com" required />
         <label>Phone Number</label>
@@ -329,7 +332,7 @@
         <input type="tel" id="regWhatsapp" placeholder="হোয়াটসঅ্যাপ নম্বর" required />
         <label>নতুন পাসওয়ার্ড (Password)</label>
         <input type="password" id="regPass" placeholder="পাসওয়ার্ড সেট করুন" required />
-        <button type="submit" id="adminSignupSubmitBtn" class="btn btn-success">Admin অ্যাকাউন্ট তৈরি করুন (Sign Up)</button>
+        <button type="submit" id="signupSubmitBtn" class="btn btn-success">অ্যাকাউন্ট তৈরি করুন (Sign Up)</button>
       </form>
 
       <form id="forgotForm" class="hidden" onsubmit="handleForgot(event)">
@@ -468,7 +471,10 @@
       </div>
 
       <div class="card">
-        <h2>📋 নিবন্ধিত সদস্যদের তালিকা <span id="adminCredBadge" class="badge badge-amber hidden">🔑 Admin Credential View</span></h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <h2 style="margin-bottom:0;">📋 সদস্য তালিকা ও ডিলিট <span id="adminCredBadge" class="badge badge-amber hidden">🔑 Admin Credential View</span></h2>
+          <button type="button" id="btnClearDemoUsers" class="btn btn-sm btn-danger hidden" onclick="clearDemoUsers()">🧹 ডেমো সদস্য ডিলিট</button>
+        </div>
         <div id="usersDirectoryList"></div>
       </div>
     </div>
@@ -476,7 +482,6 @@
     <div id="sec-attendance" class="section hidden">
       <div id="attendanceControlCard" class="card">
         <h2>📸 অটো-স্ক্যান স্মার্ট অ্যাটেনডেন্স (Face / QR / Manual)</h2>
-        <p id="attRuleHint" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></p>
         <div class="tabs">
           <button type="button" class="tab-btn active" onclick="setAttMode('face', this)">😊 Auto Face Scan</button>
           <button type="button" class="tab-btn" onclick="setAttMode('qr', this)">📷 Auto QR Scan</button>
@@ -487,7 +492,7 @@
         <select id="attTargetRole"></select>
 
         <div id="cameraSection">
-          <div class="alert-success" id="autoScanBanner" style="margin-top:8px;">
+          <div class="alert-success" style="margin-top:8px;">
             ⚡ <strong>অটো-স্ক্যান চালু:</strong> ক্যামেরায় মুখ বা QR কোড ধরলেই অটোমেটিক অ্যাটেনডেন্স হয়ে যাবে।
           </div>
           <div class="camera-box">
@@ -500,7 +505,7 @@
             <button type="button" class="btn btn-success" onclick="autoIdentifyAndMarkAttendance()">⚡ স্ক্যান ও অটো-অ্যাটেনডেন্স</button>
           </div>
           <label style="margin-top:10px;">অথবা সরাসরি ক্যামেরা দিয়ে ছবি তুলে অটো-অ্যাটেনডেন্স নিন:</label>
-          <input type="file" accept="image/*" capture="environment" onchange="handleDirectCameraAutoScan(event)" />
+          <input type="file" accept="image/*" capture="environment" onchange="autoIdentifyAndMarkAttendance()" />
           <div id="quickScanChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;"></div>
         </div>
 
@@ -610,20 +615,12 @@
               </select>
             </div>
           </div>
-          <button type="button" id="btnGenerateAiQ" class="btn btn-ai" onclick="generateQuestionsWithAI()">✨ AI দিয়ে প্রশ্ন তৈরি করুন</button>
+          <button type="button" class="btn btn-ai" onclick="generateQuestionsWithAI()">✨ AI দিয়ে প্রশ্ন তৈরি করুন</button>
         </div>
 
         <div class="card" style="border:1.5px solid #059669; background:#f0fdf4;">
           <h2 style="color:#065f46;">📄 প্রশ্নপত্র ডাউনলোড (PDF / Image)</h2>
           <div class="grid-2">
-            <div><label>পরীক্ষার নাম</label><input type="text" id="qpExamTitle" value="Mock Test - 2026" /></div>
-            <div><label>বিষয়</label><input type="text" id="qpSubject" value="General Science" /></div>
-          </div>
-          <div class="grid-2">
-            <div><label>পূর্ণমান</label><input type="text" id="qpFullMarks" value="50" /></div>
-            <div><label>সময়</label><input type="text" id="qpTime" value="1 Hour 30 Mins" /></div>
-          </div>
-          <div class="grid-2" style="margin-top:8px;">
             <button type="button" class="btn btn-danger" onclick="exportQuestionPaper('pdf')">📥 Download PDF</button>
             <button type="button" class="btn btn-primary" onclick="exportQuestionPaper('image')">🖼️ Download Image</button>
           </div>
@@ -779,10 +776,10 @@
     const defaultDB = {
       settings: { centerName: "Bujhar coaching center", logoUrl: DEFAULT_COACHING_LOGO, tgToken: "", tgChatId: "", upiId: "bujharcoaching@ybl", razorpayLink: "https://razorpay.com", aiApiKey: "" },
       users: [
-        { id: "u1", qrCode: "BCC-ADM-001", role: "admin", name: "Mukesh Kumar Roy (Admin)", email: "admin@bujhar.com", phone: "9800000001", whatsapp: "9800000001", pass: "1234", addedBy: "System" },
-        { id: "u2", qrCode: "BCC-TCH-001", role: "teacher", name: "Teacher 1", extra: "Science", email: "teacher@bujhar.com", phone: "9800000002", whatsapp: "9800000002", pass: "1234", addedBy: "Admin" },
-        { id: "u3", qrCode: "BCC-STU-001", role: "student", name: "Student 1", extra: "Class 10", guardianName: "Guardian 1", guardianPhone: "9800000004", guardianWhatsapp: "9800000004", email: "student@bujhar.com", phone: "9800000003", whatsapp: "9800000003", pass: "1234", addedBy: "Admin" },
-        { id: "u4", qrCode: "BCC-GDN-001", role: "guardian", name: "Guardian 1", extra: "Parent", email: "guardian@bujhar.com", phone: "9800000004", whatsapp: "9800000004", pass: "1234", addedBy: "Admin" }
+        { id: "u1", isDemo: true, qrCode: "BCC-ADM-001", role: "admin", name: "Mukesh Kumar Roy (Admin)", email: "admin@bujhar.com", phone: "9800000001", whatsapp: "9800000001", pass: "1234", addedBy: "System" },
+        { id: "u2", isDemo: true, qrCode: "BCC-TCH-001", role: "teacher", name: "Teacher 1", extra: "Science", email: "teacher@bujhar.com", phone: "9800000002", whatsapp: "9800000002", pass: "1234", addedBy: "Admin" },
+        { id: "u3", isDemo: true, qrCode: "BCC-STU-001", role: "student", name: "Student 1", extra: "Class 10", guardianName: "Guardian 1", guardianPhone: "9800000004", guardianWhatsapp: "9800000004", email: "student@bujhar.com", phone: "9800000003", whatsapp: "9800000003", pass: "1234", addedBy: "Admin" },
+        { id: "u4", isDemo: true, qrCode: "BCC-GDN-001", role: "guardian", name: "Guardian 1", extra: "Parent", email: "guardian@bujhar.com", phone: "9800000004", whatsapp: "9800000004", pass: "1234", addedBy: "Admin" }
       ],
       attendance: [],
       assignments: [],
@@ -806,7 +803,7 @@
     };
 
     let db = null;
-    try { db = JSON.parse(safeGet("bujhar_cms_db_v15")); } catch (e) {}
+    try { db = JSON.parse(safeGet("bujhar_cms_db_v16")); } catch (e) {}
     if (!db || !Array.isArray(db.users)) db = JSON.parse(JSON.stringify(defaultDB));
     if (!db.settings) db.settings = JSON.parse(JSON.stringify(defaultDB.settings));
     if (!db.settings.logoUrl) db.settings.logoUrl = DEFAULT_COACHING_LOGO;
@@ -848,11 +845,6 @@
       if (authTxt) authTxt.textContent = cnt + "/" + MAX_ADMINS;
       const slotTxt = document.getElementById("adminSlotLabel");
       if (slotTxt) slotTxt.textContent = cnt + "/" + MAX_ADMINS;
-      const signupBtn = document.getElementById("adminSignupSubmitBtn");
-      if (signupBtn) {
-        signupBtn.disabled = cnt >= MAX_ADMINS;
-        signupBtn.textContent = cnt >= MAX_ADMINS ? "সর্বোচ্চ ৩ জন Admin পূর্ণ (3/3)" : "Admin অ্যাকাউন্ট তৈরি করুন (Sign Up)";
-      }
       const addAdmBtn = document.getElementById("btnAddAdmin");
       if (addAdmBtn) addAdmBtn.disabled = cnt >= MAX_ADMINS;
       return true;
@@ -865,7 +857,7 @@
         seen++;
         return seen <= MAX_ADMINS;
       });
-      safeSet("bujhar_cms_db_v15", JSON.stringify(db));
+      safeSet("bujhar_cms_db_v16", JSON.stringify(db));
       enforceAdminLimit();
       showToast("✅ অতিরিক্ত Admin মুছে ঠিক করা হয়েছে!");
     }
@@ -873,7 +865,7 @@
     function saveDB() {
       if (!enforceAdminLimit()) return;
       if (!navigator.onLine) db.pendingSync = (db.pendingSync || 0) + 1;
-      safeSet("bujhar_cms_db_v15", JSON.stringify(db));
+      safeSet("bujhar_cms_db_v16", JSON.stringify(db));
       updateStats();
     }
 
@@ -884,7 +876,7 @@
       document.getElementById("signupForm").classList.toggle("hidden", tab !== "signup");
       document.getElementById("forgotForm").classList.toggle("hidden", tab !== "forgot");
       enforceAdminLimit();
-      showToast(tab === "signup" ? "Admin Sign Up ফর্ম খোলা হয়েছে" : tab === "forgot" ? "Forget Password ফর্ম খোলা হয়েছে" : "Sign In ফর্ম খোলা হয়েছে");
+      showToast(tab === "signup" ? "Sign Up ফর্ম খোলা হয়েছে" : tab === "forgot" ? "Forget Password ফর্ম খোলা হয়েছে" : "Sign In ফর্ম খোলা হয়েছে");
     }
 
     function handleLogin(e) {
@@ -911,7 +903,8 @@
 
     function handleSignup(e) {
       e.preventDefault();
-      if (getAdminCount() >= MAX_ADMINS) {
+      const role = document.getElementById("regRole").value;
+      if (role === "admin" && getAdminCount() >= MAX_ADMINS) {
         showToast("❌ সর্বোচ্চ ৩ জন Admin সীমা পূর্ণ হয়ে গেছে!");
         return;
       }
@@ -921,27 +914,29 @@
       const whatsapp = document.getElementById("regWhatsapp").value.trim();
       const pass = document.getElementById("regPass").value.trim();
 
-      if (db.users.some(function(u) { return u.email.toLowerCase() === email.toLowerCase() || String(u.phone) === phone; })) {
-        showToast("⚠️ এই Email বা Phone দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে!");
+      if (db.users.some(function(u) { return u.role === role && (u.email.toLowerCase() === email.toLowerCase() || String(u.phone) === phone); })) {
+        showToast("⚠️ এই Role ও Email/Phone দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে!");
         return;
       }
+      const prefix = role === "admin" ? "BCC-ADM-" : role === "teacher" ? "BCC-TCH-" : "BCC-STU-";
       db.users.push({
         id: "u" + Date.now(),
-        qrCode: "BCC-ADM-" + Math.floor(100 + Math.random() * 900),
-        role: "admin",
+        isDemo: false,
+        qrCode: prefix + Math.floor(100 + Math.random() * 900),
+        role: role,
         name: name,
         email: email,
         phone: phone,
         whatsapp: whatsapp || phone,
         pass: pass,
-        addedBy: "Admin Sign Up"
+        addedBy: "Self Sign Up"
       });
       saveDB();
-      document.getElementById("loginRole").value = "admin";
+      document.getElementById("loginRole").value = role;
       document.getElementById("loginIdentifier").value = email;
       document.getElementById("loginPassword").value = pass;
       switchAuthTab("login", document.getElementById("tabBtnLogin"));
-      showToast("✅ নতুন Admin অ্যাকাউন্ট তৈরি হয়েছে (" + getAdminCount() + "/" + MAX_ADMINS + ")! এখন লগইন করুন।");
+      showToast("✅ নতুন " + role.toUpperCase() + " অ্যাকাউন্ট তৈরি হয়েছে! এখন লগইন করুন।");
     }
 
     function handleForgot(e) {
@@ -993,12 +988,13 @@
       document.getElementById("addTeacherCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("addStudentGuardianCard").classList.toggle("hidden", !canAddStudent);
       document.getElementById("adminCredBadge").classList.toggle("hidden", !isAdmin);
+      document.getElementById("btnClearDemoUsers").classList.toggle("hidden", !isAdmin);
 
       document.getElementById("userPermissionAlert").innerHTML = isAdmin
-        ? "🛡️ <strong>Admin ক্ষমতা:</strong> আপনি নতুন Admin (সর্বোচ্চ ৩ জন), Teacher এবং Student ও Guardian যুক্ত করতে পারবেন এবং সবার Login ID ও Password দেখতে পারবেন।"
+        ? "🛡️ <strong>Admin ক্ষমতা:</strong> আপনি নতুন Admin (সর্বোচ্চ ৩ জন), Teacher এবং Student ও Guardian যুক্ত ও ডিলিট করতে পারবেন এবং সবার Login ID ও Password দেখতে পারবেন।"
         : isTeacher
-        ? "👨‍🏫 <strong>Teacher ক্ষমতা:</strong> আপনি Student ও Guardian যুক্ত করতে পারবেন। Teacher যুক্ত করার ক্ষমতা শুধুমাত্র Admin-এর।"
-        : "🔒 <strong>নিয়ম ১১:</strong> শুধুমাত্র Admin ও Teacher সদস্য যুক্ত করতে পারবেন।";
+        ? "👨‍🏫 <strong>Teacher ক্ষমতা:</strong> আপনি Student ও Guardian যুক্ত ও ডিলিট করতে পারবেন। Teacher যুক্ত করার ক্ষমতা শুধুমাত্র Admin-এর।"
+        : "🔒 <strong>নিয়ম:</strong> শুধুমাত্র Admin ও Teacher নতুন সদস্য যুক্ত ও ডিলিট করতে পারবেন।";
 
       setupAttendance();
       populateAssStudents();
@@ -1061,7 +1057,12 @@
         const whatsapp = document.getElementById("newAdmWhatsapp").value.trim();
         const pass = document.getElementById("newAdmPass").value.trim();
         if (!name || !email || !phone || !pass) return showToast("সব ঘর পূরণ করুন");
-        db.users.push({ id: "u" + Date.now(), qrCode: "BCC-ADM-" + Math.floor(100 + Math.random() * 900), role: "admin", name: name, email: email, phone: phone, whatsapp: whatsapp || phone, pass: pass, addedBy: currentUser.name });
+        db.users.push({ id: "u" + Date.now(), isDemo: false, qrCode: "BCC-ADM-" + Math.floor(100 + Math.random() * 900), role: "admin", name: name, email: email, phone: phone, whatsapp: whatsapp || phone, pass: pass, addedBy: currentUser.name });
+        document.getElementById("newAdmName").value = "";
+        document.getElementById("newAdmEmail").value = "";
+        document.getElementById("newAdmPhone").value = "";
+        document.getElementById("newAdmWhatsapp").value = "";
+        document.getElementById("newAdmPass").value = "";
         saveDB(); renderUsers(); enforceAdminLimit();
         showToast("✅ নতুন Admin যুক্ত হয়েছে!");
       } else if (role === "teacher") {
@@ -1073,7 +1074,13 @@
         const whatsapp = document.getElementById("newTchWhatsapp").value.trim();
         const pass = document.getElementById("newTchPass").value.trim();
         if (!name || !email || !phone || !pass) return showToast("সব ঘর পূরণ করুন");
-        db.users.push({ id: "u" + Date.now(), qrCode: "BCC-TCH-" + Math.floor(100 + Math.random() * 900), role: "teacher", name: name, extra: extra, email: email, phone: phone, whatsapp: whatsapp || phone, pass: pass, addedBy: currentUser.name });
+        db.users.push({ id: "u" + Date.now(), isDemo: false, qrCode: "BCC-TCH-" + Math.floor(100 + Math.random() * 900), role: "teacher", name: name, extra: extra, email: email, phone: phone, whatsapp: whatsapp || phone, pass: pass, addedBy: currentUser.name });
+        document.getElementById("newTchName").value = "";
+        document.getElementById("newTchSubject").value = "";
+        document.getElementById("newTchEmail").value = "";
+        document.getElementById("newTchPhone").value = "";
+        document.getElementById("newTchWhatsapp").value = "";
+        document.getElementById("newTchPass").value = "";
         saveDB(); renderUsers(); refreshAttTargets();
         showToast("✅ নতুন Teacher যুক্ত হয়েছে!");
       }
@@ -1093,18 +1100,71 @@
       if (!sName || !sPhone || !sPass) return showToast("Student-এর নাম, ফোন ও পাসওয়ার্ড দিন");
 
       db.users.push({
-        id: "u" + Date.now(), qrCode: "BCC-STU-" + Math.floor(100 + Math.random() * 900), role: "student",
+        id: "u" + Date.now(), isDemo: false, qrCode: "BCC-STU-" + Math.floor(100 + Math.random() * 900), role: "student",
         name: sName, extra: sClass || "Class 10", guardianName: gName || "Guardian", guardianPhone: gPhone, guardianWhatsapp: gPhone,
         email: sEmail || (sPhone + "@bujhar.com"), phone: sPhone, whatsapp: sWhatsapp || sPhone, pass: sPass, addedBy: currentUser.name
       });
       if (gName && gPhone) {
         db.users.push({
-          id: "u" + (Date.now() + 1), qrCode: "BCC-GDN-" + Math.floor(100 + Math.random() * 900), role: "guardian",
+          id: "u" + (Date.now() + 1), isDemo: false, qrCode: "BCC-GDN-" + Math.floor(100 + Math.random() * 900), role: "guardian",
           name: gName, extra: "Guardian of " + sName, email: gPhone + "@bujhar.com", phone: gPhone, whatsapp: gPhone, pass: gPass || sPass, addedBy: currentUser.name
         });
       }
+      document.getElementById("newStuName").value = "";
+      document.getElementById("newStuClass").value = "";
+      document.getElementById("newStuEmail").value = "";
+      document.getElementById("newStuPhone").value = "";
+      document.getElementById("newStuWhatsapp").value = "";
+      document.getElementById("newStuPass").value = "";
+      document.getElementById("newGdnName").value = "";
+      document.getElementById("newGdnPhone").value = "";
+      document.getElementById("newGdnPass").value = "";
       saveDB(); renderUsers(); refreshAttTargets(); populateAssStudents();
       showToast("✅ Student ও Guardian যুক্ত হয়েছে!");
+    }
+
+    function deleteUser(userId) {
+      if (!currentUser) return;
+      const target = db.users.find(function(u) { return u.id === userId; });
+      if (!target) return;
+      if (currentUser.role === "admin") {
+        if (target.role === "admin" && getAdminCount() <= 1) {
+          return showToast("⚠️ অন্তত ১ জন Admin থাকতে হবে!");
+        }
+      } else if (currentUser.role === "teacher") {
+        if (target.role !== "student" && target.role !== "guardian") {
+          return showToast("❌ Teacher শুধুমাত্র Student বা Guardian ডিলিট করতে পারেন!");
+        }
+      } else {
+        return showToast("❌ সদস্য ডিলিট করার অনুমতি নেই!");
+      }
+      db.users = db.users.filter(function(u) { return u.id !== userId; });
+      saveDB();
+      renderUsers();
+      refreshAttTargets();
+      populateAssStudents();
+      enforceAdminLimit();
+      showToast("🗑️ সদস্য ডিলিট করা হয়েছে: " + target.name);
+    }
+
+    function clearDemoUsers() {
+      if (!currentUser || currentUser.role !== "admin") return showToast("❌ শুধুমাত্র Admin ডেমো সদস্য ডিলিট করতে পারেন!");
+      const nonDemoAdmins = db.users.filter(function(u) { return u.role === "admin" && !u.isDemo; });
+      let keptDemoAdmin = false;
+      db.users = db.users.filter(function(u) {
+        if (!u.isDemo) return true;
+        if (u.role === "admin" && nonDemoAdmins.length === 0 && !keptDemoAdmin) {
+          keptDemoAdmin = true;
+          return true;
+        }
+        return false;
+      });
+      saveDB();
+      renderUsers();
+      refreshAttTargets();
+      populateAssStudents();
+      enforceAdminLimit();
+      showToast("🧹 ডেমো সদস্যগুলো ডিলিট করা হয়েছে! এখন ফ্রেশ সদস্য যুক্ত করুন।");
     }
 
     function togglePass(id) { revealedPasswords[id] = !revealedPasswords[id]; renderUsers(); }
@@ -1112,12 +1172,21 @@
     function renderUsers() {
       const box = document.getElementById("usersDirectoryList");
       const isAdmin = currentUser.role === "admin";
+      const isTeacher = currentUser.role === "teacher";
+      if (!db.users.length) {
+        box.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:8px 0;">কোনো সদস্য নেই। উপরে নতুন সদস্য যুক্ত করুন।</div>';
+        return;
+      }
       box.innerHTML = db.users.map(function(u) {
         const shown = revealedPasswords[u.id] !== false;
         const credHtml = isAdmin
           ? '<div class="cred-box">🔑 Login ID: ' + u.email + ' | ' + u.phone + ' • 🔐 Pass: <code>' + (shown ? u.pass : '••••') + '</code> <button type="button" class="btn btn-sm btn-outline" style="padding:2px 6px; font-size:10px;" onclick="togglePass(\'' + u.id + '\')">' + (shown ? 'Hide' : 'Show') + '</button></div>'
           : '';
-        return '<div class="list-item"><div style="flex:1;"><strong>' + u.name + '</strong> <span class="badge badge-blue">' + u.role.toUpperCase() + '</span><div style="font-size:11px; color:var(--muted);">QR: ' + (u.qrCode || '') + ' • 📞 ' + u.phone + '</div>' + credHtml + '</div></div>';
+        const canDelete = isAdmin || (isTeacher && (u.role === "student" || u.role === "guardian"));
+        const delBtn = canDelete
+          ? '<button type="button" class="btn btn-sm btn-danger" onclick="deleteUser(\'' + u.id + '\')">🗑️ ডিলিট</button>'
+          : '';
+        return '<div class="list-item"><div style="flex:1;"><strong>' + u.name + '</strong> <span class="badge badge-blue">' + u.role.toUpperCase() + '</span>' + (u.isDemo ? ' <span class="badge badge-amber">Demo</span>' : '') + '<div style="font-size:11px; color:var(--muted);">QR: ' + (u.qrCode || '') + ' • 📞 ' + u.phone + '</div>' + credHtml + '</div><div>' + delBtn + '</div></div>';
       }).join("");
     }
 
@@ -1210,8 +1279,6 @@
       autoScanIndex++;
       markScan(u.id);
     }
-
-    function handleDirectCameraAutoScan() { autoIdentifyAndMarkAttendance(); }
 
     function markScan(id) {
       const u = db.users.find(function(x) { return x.id === id; });
