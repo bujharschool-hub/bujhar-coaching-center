@@ -82,6 +82,15 @@
       border: 3px solid #fbbf24; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
 
+    .role-page-banner {
+      border-radius: 14px; padding: 14px; margin-bottom: 14px; color: #fff;
+      box-shadow: 0 3px 10px rgba(15,23,42,0.14);
+    }
+    .role-admin { background: linear-gradient(135deg, #1e1b4b, #4338ca); }
+    .role-teacher { background: linear-gradient(135deg, #065f46, #059669); }
+    .role-student { background: linear-gradient(135deg, #1d4ed8, #0284c7); }
+    .role-guardian { background: linear-gradient(135deg, #7c2d12, #d97706); }
+
     .container { max-width: 640px; margin: 0 auto; padding: 14px; }
     .card {
       background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px;
@@ -141,7 +150,7 @@
     .badge-blue { background: #dbeafe; color: #1e40af; }
     .badge-amber { background: #fef3c7; color: #92400e; }
 
-    .cred-box { background: #fefce8; border: 1px dashed #eab308; border-radius: 8px; padding: 7px 9px; margin-top: 6px; font-size: 11px; color: #713f12; }
+    .cred-box { background: #fefce8; border: 1px dashed #eab308; border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: 12px; color: #713f12; }
     .camera-box {
       width: 100%; height: 220px; background: #0f172a; border-radius: 12px;
       overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center;
@@ -270,28 +279,28 @@
     <div class="first-page-logo-card">
       <img id="authPageLogoImg" class="first-page-logo-img" alt="Bujhar coaching center Logo" />
       <h2 id="authPageCenterTitle" style="font-size:20px; font-weight:800; color:#fff; margin-bottom:4px;">Bujhar coaching center</h2>
-      <p style="font-size:12px; color:#c7d2fe;">Admin • Teacher • Student • Guardian Portal</p>
+      <p style="font-size:12px; color:#c7d2fe;">Admin • Teacher • Student • Guardian Separate Panels</p>
     </div>
 
     <div class="card">
       <h2>🔐 লগইন ও অ্যাকাউন্ট প্যানেল</h2>
       <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">
-        Email ID, Phone Number অথবা WhatsApp Number দিয়ে Sign In, Sign Up ও Forget Password করুন।
+        Email ID, Phone Number অথবা WhatsApp Number দিয়ে নিজ নিজ প্যানেলে লগইন করুন।
       </p>
 
       <div class="tabs">
         <button type="button" id="tabBtnLogin" class="tab-btn active" onclick="switchAuthTab('login', this)">Sign In (লগইন)</button>
-        <button type="button" id="tabBtnSignup" class="tab-btn" onclick="switchAuthTab('signup', this)">Sign Up (নতুন সদস্য)</button>
+        <button type="button" id="tabBtnSignup" class="tab-btn" onclick="switchAuthTab('signup', this)">Sign Up (নতুন অ্যাকাউন্ট)</button>
         <button type="button" id="tabBtnForgot" class="tab-btn" onclick="switchAuthTab('forgot', this)">Forget Password</button>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)">
         <label>প্যানেল নির্বাচন করুন (Role)</label>
         <select id="loginRole">
-          <option value="admin">Admin Panel (এডমিন)</option>
-          <option value="teacher">Teacher Panel (টিচার)</option>
-          <option value="student">Student Panel (স্টুডেন্ট)</option>
-          <option value="guardian">Guardian Panel (গার্জেন)</option>
+          <option value="admin">Admin Panel Page (এডমিন)</option>
+          <option value="teacher">Teacher Panel Page (টিচার)</option>
+          <option value="student">Student Panel Page (স্টুডেন্ট)</option>
+          <option value="guardian">Guardian Panel Page (গার্জেন)</option>
         </select>
 
         <label>Email ID / Phone Number / WhatsApp Number</label>
@@ -302,7 +311,7 @@
 
         <button type="submit" class="btn btn-primary">লগইন করুন (Sign In)</button>
         <div style="margin-top:12px; font-size:11px; color:var(--muted); background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
-          <strong>ডিফল্ট লগইন তথ্য (পাসওয়ার্ড: 1234 — পরবর্তীকালে ডিলিট করা যাবে):</strong><br/>
+          <strong>ডিফল্ট লগইন তথ্য (পাসওয়ার্ড: 1234 — শুরুতে ডিলিট করা যাবে):</strong><br/>
           • Admin (1/3): <code>admin@bujhar.com</code> বা <code>9800000001</code><br/>
           • Teacher: <code>teacher@bujhar.com</code> বা <code>9800000002</code><br/>
           • Student: <code>student@bujhar.com</code> বা <code>9800000003</code><br/>
@@ -313,14 +322,15 @@
       <form id="signupForm" class="hidden" onsubmit="handleSignup(event)">
         <div class="alert-info">
           <strong>সাইন-আপ নিয়ম:</strong><br/>
-          • Admin সংখ্যা সর্বোচ্চ <strong>৩ জন</strong> পর্যন্ত হতে পারবে (বর্তমান Admin: <strong id="authAdminCountText">1/3</strong>)। ৩ জনের বেশি হলে অ্যাপ চলবে না।<br/>
-          • এখান থেকে Admin, Teacher বা Student অ্যাকাউন্ট তৈরি করতে পারেন এবং প্রয়োজনে <strong>সদস্য</strong> ট্যাব থেকে ডিলিট করতে পারেন।
+          • Admin সর্বোচ্চ <strong>৩ জন</strong> পর্যন্ত হতে পারবেন (বর্তমান Admin: <strong id="authAdminCountText">1/3</strong>)। ৩ জনের বেশি হলে অ্যাপ চলবে না।<br/>
+          • প্রতিটি সদস্য নিজের আইডি ও পাসওয়ার্ড দিয়ে নিজ নিজ আলাদা প্যানেলে প্রবেশ করবেন।
         </div>
         <label>অ্যাকাউন্টের ধরন (Role)</label>
         <select id="regRole">
           <option value="admin">Admin (সর্বোচ্চ ৩ জন)</option>
           <option value="teacher">Teacher (টিচার)</option>
           <option value="student">Student (স্টুডেন্ট)</option>
+          <option value="guardian">Guardian (গার্জেন)</option>
         </select>
         <label>পূর্ণ নাম</label>
         <input type="text" id="regName" placeholder="পূর্ণ নাম লিখুন" required />
@@ -348,14 +358,31 @@
   <!-- 2. MAIN APP -->
   <div id="mainApp" class="container hidden">
     <div id="sec-home" class="section">
-      <div class="first-page-logo-card" style="padding:14px;">
-        <img id="homeLogoImg" class="first-page-logo-img" style="width:74px; height:74px;" alt="Bujhar coaching center Logo" />
-        <h2 id="homeCenterBannerTitle" style="font-size:18px; font-weight:800; color:#fff; margin-bottom:2px;">Bujhar coaching center</h2>
-        <p id="homeWelcomeSub" style="font-size:12px; color:#c7d2fe;">স্বাগতম!</p>
+      <div id="rolePageBanner" class="role-page-banner role-admin">
+        <img id="homeLogoImg" class="first-page-logo-img" style="width:72px; height:72px;" alt="Bujhar coaching center Logo" />
+        <h2 id="rolePageTitle" style="font-size:18px; font-weight:800; color:#fff; margin-bottom:3px;">Admin Panel Page</h2>
+        <p id="rolePageDesc" style="font-size:12px; color:#e2e8f0;">আপনি সব প্যানেল ও সদস্য দেখতে পারবেন।</p>
+      </div>
+
+      <!-- PERSONAL SINGLE ID & PASSWORD CARD (PRIVACY ENFORCED) -->
+      <div class="card" style="border:1.5px solid #eab308; background:#fefce8;">
+        <h2>🔑 আমার ব্যক্তিগত Login ID ও Password</h2>
+        <p style="font-size:11px; color:#713f12; margin-bottom:8px;">
+          গোপনীয়তা নিয়ম: আপনার নিজের আইডি ও পাসওয়ার্ড শুধুমাত্র আপনিই দেখতে পাবেন—অন্য কেউ দেখতে পাবে না।
+        </p>
+        <div id="mySingleCredentialBox" class="cred-box" style="background:#fff;"></div>
+      </div>
+
+      <!-- ROLE PANEL SWITCHER FOR ADMIN (ALL PANELS) & TEACHER (STUDENT & GUARDIAN PANELS) -->
+      <div id="rolePanelSwitcherCard" class="card">
+        <h2>🧭 প্যানেল ভিউ নির্বাচন করুন</h2>
+        <p id="panelSwitcherHint" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></p>
+        <div id="panelSwitcherButtons" class="tabs"></div>
+        <div id="panelPreviewContainer"></div>
       </div>
 
       <div class="card">
-        <h2>📊 ড্যাশবোর্ড ও অফলাইন সিঙ্ক</h2>
+        <h2>📊 ড্যাশবোর্ড ও ডেটা ব্যাকআপ / রিস্টোর</h2>
         <div class="grid-3">
           <div class="stat-box"><strong id="statAdmins">1/3</strong><span>মোট Admin</span></div>
           <div class="stat-box"><strong id="statTeachers">0</strong><span>মোট Teacher</span></div>
@@ -365,18 +392,25 @@
           <div class="stat-box"><strong id="statGuardians">0</strong><span>মোট Guardian</span></div>
           <div class="stat-box"><strong id="statFees">₹0</strong><span>মোট ফি কালেকশন</span></div>
         </div>
-        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
           <span style="font-size:12px; color:var(--muted);">অফলাইন সিঙ্ক: <strong id="syncCount">0 পেন্ডিং</strong></span>
           <button type="button" class="btn btn-sm btn-outline" onclick="syncOfflineData()">🔄 সিঙ্ক করুন</button>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <button type="button" class="btn btn-sm btn-success" onclick="downloadDataBackup()">💾 ডেটা ব্যাকআপ (JSON)</button>
+          <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+            📂 ব্যাকআপ রিস্টোর
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="restoreDataBackup(event)" />
+          </label>
         </div>
       </div>
 
       <div class="card">
-        <h2>📺 ইন-অ্যাপ লাইভ ক্লাস ও PDF</h2>
-        <div class="alert-info">🔒 <strong>নিয়ম ১৩:</strong> YouTube, Facebook, Zoom, Instagram ও Google Meet লাইভ ক্লাসগুলো অ্যাপের ভেতরেই চলবে।</div>
+        <h2>📺 সহজ অনলাইন ক্লাস ও PDF (ইন-অ্যাপ)</h2>
+        <div class="alert-info">🔒 <strong>সহজ অনলাইন ক্লাস:</strong> YouTube, Facebook, Zoom, Instagram ও Google Meet লিংকগুলো অ্যাপের ভেতরেই চালু হবে।</div>
         <div id="linksList"></div>
         <div id="addLinkBox" style="margin-top:12px; padding-top:10px; border-top:1px dashed #cbd5e1;">
-          <h3>➕ নতুন লাইভ ক্লাস বা PDF লিংক যুক্ত করুন</h3>
+          <h3>➕ নতুন অনলাইন ক্লাস বা PDF লিংক যুক্ত করুন</h3>
           <select id="linkPlatform">
             <option value="YouTube Live">YouTube Live</option>
             <option value="Facebook Live">Facebook Live</option>
@@ -472,7 +506,7 @@
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-          <h2 style="margin-bottom:0;">📋 সদস্য তালিকা ও ডিলিট <span id="adminCredBadge" class="badge badge-amber hidden">🔑 Admin Credential View</span></h2>
+          <h2 style="margin-bottom:0;">📋 সদস্য তালিকা ও ডিলিট</h2>
           <button type="button" id="btnClearDemoUsers" class="btn btn-sm btn-danger hidden" onclick="clearDemoUsers()">🧹 ডেমো সদস্য ডিলিট</button>
         </div>
         <div id="usersDirectoryList"></div>
@@ -803,18 +837,19 @@
     };
 
     let db = null;
-    try { db = JSON.parse(safeGet("bujhar_cms_db_v16")); } catch (e) {}
+    try { db = JSON.parse(safeGet("bujhar_cms_db_v17")); } catch (e) {}
     if (!db || !Array.isArray(db.users)) db = JSON.parse(JSON.stringify(defaultDB));
     if (!db.settings) db.settings = JSON.parse(JSON.stringify(defaultDB.settings));
     if (!db.settings.logoUrl) db.settings.logoUrl = DEFAULT_COACHING_LOGO;
 
     let currentUser = null;
+    let activePanelView = "admin";
     let currentAttMode = "face";
     let currentAiSource = "image";
     let videoStream = null;
     let autoScanIndex = 0;
     let activeReceipt = null;
-    let revealedPasswords = {};
+    let showMyPass = true;
 
     function applyBranding() {
       const logo = db.settings.logoUrl || DEFAULT_COACHING_LOGO;
@@ -823,7 +858,7 @@
         const el = document.getElementById(id);
         if (el) el.src = logo;
       });
-      ["splashCenterTitle", "headerCenterName", "authPageCenterTitle", "homeCenterBannerTitle"].forEach(function(id) {
+      ["splashCenterTitle", "headerCenterName", "authPageCenterTitle"].forEach(function(id) {
         const el = document.getElementById(id);
         if (el) el.textContent = name;
       });
@@ -857,7 +892,7 @@
         seen++;
         return seen <= MAX_ADMINS;
       });
-      safeSet("bujhar_cms_db_v16", JSON.stringify(db));
+      safeSet("bujhar_cms_db_v17", JSON.stringify(db));
       enforceAdminLimit();
       showToast("✅ অতিরিক্ত Admin মুছে ঠিক করা হয়েছে!");
     }
@@ -865,8 +900,44 @@
     function saveDB() {
       if (!enforceAdminLimit()) return;
       if (!navigator.onLine) db.pendingSync = (db.pendingSync || 0) + 1;
-      safeSet("bujhar_cms_db_v16", JSON.stringify(db));
+      safeSet("bujhar_cms_db_v17", JSON.stringify(db));
       updateStats();
+    }
+
+    function downloadDataBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Bujhar_Coaching_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("💾 ডেটা ব্যাকআপ ডাউনলোড হয়েছে!");
+    }
+
+    function restoreDataBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.users)) return showToast("❌ সঠিক ব্যাকআপ ফাইল নয়!");
+          db = parsed;
+          safeSet("bujhar_cms_db_v17", JSON.stringify(db));
+          enforceAdminLimit();
+          applyBranding();
+          if (currentUser) {
+            const refreshed = db.users.find(function(x) { return x.id === currentUser.id; });
+            if (refreshed) currentUser = refreshed;
+            initApp();
+          }
+          showToast("✅ ব্যাকআপ ডেটা সফলভাবে রিস্টোর হয়েছে!");
+        } catch (err) {
+          showToast("❌ ব্যাকআপ ফাইল পড়া যায়নি!");
+        }
+      };
+      r.readAsText(file);
     }
 
     function switchAuthTab(tab, btn) {
@@ -897,7 +968,8 @@
         return;
       }
       currentUser = user;
-      showToast("✅ স্বাগতম, " + user.name);
+      activePanelView = user.role;
+      showToast("✅ স্বাগতম, " + user.name + " (" + user.role.toUpperCase() + " Page)");
       initApp();
     }
 
@@ -918,7 +990,7 @@
         showToast("⚠️ এই Role ও Email/Phone দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে!");
         return;
       }
-      const prefix = role === "admin" ? "BCC-ADM-" : role === "teacher" ? "BCC-TCH-" : "BCC-STU-";
+      const prefix = role === "admin" ? "BCC-ADM-" : role === "teacher" ? "BCC-TCH-" : role === "guardian" ? "BCC-GDN-" : "BCC-STU-";
       db.users.push({
         id: "u" + Date.now(),
         isDemo: false,
@@ -965,6 +1037,85 @@
       showToast("লগআউট সম্পন্ন হয়েছে");
     }
 
+    function renderRolePageHeader() {
+      const banner = document.getElementById("rolePageBanner");
+      const titleEl = document.getElementById("rolePageTitle");
+      const descEl = document.getElementById("rolePageDesc");
+      banner.className = "role-page-banner role-" + currentUser.role;
+
+      if (currentUser.role === "admin") {
+        titleEl.textContent = "🛡️ Admin Panel Page — " + currentUser.name;
+        descEl.textContent = "আপনি Admin, Teacher, Student ও Guardian—সব প্যানেল দেখতে পারবেন এবং নিজের Admin আইডি-পাসওয়ার্ড দেখবেন।";
+      } else if (currentUser.role === "teacher") {
+        titleEl.textContent = "👨‍🏫 Teacher Panel Page — " + currentUser.name;
+        descEl.textContent = "আপনি নিজের Teacher পেজের পাশাপাশি Student ও Guardian প্যানেল দেখতে পারবেন এবং নিজের সিঙ্গেল আইডি-পাসওয়ার্ড দেখবেন।";
+      } else if (currentUser.role === "student") {
+        titleEl.textContent = "🎓 Student Panel Page — " + currentUser.name;
+        descEl.textContent = "এটি আপনার আলাদা Student প্যানেল। আপনি শুধুমাত্র নিজের সিঙ্গেল আইডি-পাসওয়ার্ড, ক্লাস, অ্যাসাইনমেন্ট ও মক টেস্ট দেখবেন।";
+      } else {
+        titleEl.textContent = "👪 Guardian Panel Page — " + currentUser.name;
+        descEl.textContent = "এটি আপনার আলাদা Guardian প্যানেল। আপনি শুধুমাত্র নিজের সিঙ্গেল আইডি-পাসওয়ার্ড ও অভিভাবক তথ্য দেখবেন।";
+      }
+    }
+
+    function renderMyPersonalCredentials() {
+      const box = document.getElementById("mySingleCredentialBox");
+      box.innerHTML =
+        '<div><strong>Role:</strong> ' + currentUser.role.toUpperCase() + ' • <strong>Name:</strong> ' + currentUser.name + '</div>' +
+        '<div style="margin-top:4px;"><strong>Single Login ID:</strong> <code>' + currentUser.email + '</code> / <code>' + currentUser.phone + '</code></div>' +
+        '<div style="margin-top:4px;"><strong>Single Password:</strong> <code>' + (showMyPass ? currentUser.pass : '••••') + '</code> ' +
+        '<button type="button" class="btn btn-sm btn-outline" style="padding:2px 7px; font-size:10px;" onclick="showMyPass=!showMyPass; renderMyPersonalCredentials();">' + (showMyPass ? 'Hide' : 'Show') + '</button></div>';
+    }
+
+    function renderRolePanelSwitcher() {
+      const card = document.getElementById("rolePanelSwitcherCard");
+      const hint = document.getElementById("panelSwitcherHint");
+      const btnsBox = document.getElementById("panelSwitcherButtons");
+
+      if (currentUser.role === "admin") {
+        card.classList.remove("hidden");
+        hint.textContent = "Admin হিসেবে আপনি নিচের যেকোনো প্যানেলের তালিকা দেখতে পারেন (অন্যদের পাসওয়ার্ড গোপন রাখা হয়েছে):";
+        const roles = ["admin", "teacher", "student", "guardian"];
+        btnsBox.innerHTML = roles.map(function(r) {
+          return '<button type="button" class="tab-btn ' + (activePanelView === r ? 'active' : '') + '" onclick="selectPanelView(\'' + r + '\', this)">' + r.toUpperCase() + ' Panel</button>';
+        }).join("");
+      } else if (currentUser.role === "teacher") {
+        card.classList.remove("hidden");
+        if (activePanelView !== "student" && activePanelView !== "guardian") activePanelView = "student";
+        hint.textContent = "Teacher হিসেবে আপনি Student ও Guardian প্যানেল দেখতে পারেন:";
+        const roles = ["student", "guardian"];
+        btnsBox.innerHTML = roles.map(function(r) {
+          return '<button type="button" class="tab-btn ' + (activePanelView === r ? 'active' : '') + '" onclick="selectPanelView(\'' + r + '\', this)">' + r.toUpperCase() + ' Panel</button>';
+        }).join("");
+      } else {
+        card.classList.add("hidden");
+      }
+      renderPanelPreview();
+    }
+
+    function selectPanelView(role, btn) {
+      activePanelView = role;
+      document.querySelectorAll("#panelSwitcherButtons .tab-btn").forEach(function(b) { b.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      renderPanelPreview();
+    }
+
+    function renderPanelPreview() {
+      const box = document.getElementById("panelPreviewContainer");
+      const list = db.users.filter(function(u) { return u.role === activePanelView; });
+      if (!list.length) {
+        box.innerHTML = '<div style="font-size:12px; color:var(--muted);">এই প্যানেলে কোনো সদস্য নেই।</div>';
+        return;
+      }
+      box.innerHTML = list.map(function(u) {
+        const isSelf = u.id === currentUser.id;
+        return '<div class="list-item"><div><strong>' + u.name + '</strong> <span class="badge badge-blue">' + u.role.toUpperCase() + '</span>' +
+          '<div style="font-size:11px; color:var(--muted);">ID: ' + u.email + ' • 📞 ' + u.phone + (u.extra ? ' • ' + u.extra : '') + '</div>' +
+          (isSelf ? '<div style="font-size:11px; color:#065f46; font-weight:600;">আপনার নিজস্ব প্যানেল অ্যাকাউন্ট</div>' : '') +
+          '</div></div>';
+      }).join("");
+    }
+
     function initApp() {
       if (!enforceAdminLimit() || !currentUser) return;
       applyBranding();
@@ -973,8 +1124,7 @@
       document.getElementById("bottomNav").classList.remove("hidden");
       document.getElementById("logoutBtn").classList.remove("hidden");
 
-      document.getElementById("headerRoleInfo").textContent = currentUser.name + " • " + currentUser.role.toUpperCase();
-      document.getElementById("homeWelcomeSub").textContent = "স্বাগতম, " + currentUser.name + " (" + currentUser.role.toUpperCase() + ")";
+      document.getElementById("headerRoleInfo").textContent = currentUser.name + " • " + currentUser.role.toUpperCase() + " Page";
 
       const isAdmin = currentUser.role === "admin";
       const isTeacher = currentUser.role === "teacher";
@@ -987,15 +1137,17 @@
       document.getElementById("addAdminCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("addTeacherCard").classList.toggle("hidden", !isAdmin);
       document.getElementById("addStudentGuardianCard").classList.toggle("hidden", !canAddStudent);
-      document.getElementById("adminCredBadge").classList.toggle("hidden", !isAdmin);
       document.getElementById("btnClearDemoUsers").classList.toggle("hidden", !isAdmin);
 
       document.getElementById("userPermissionAlert").innerHTML = isAdmin
-        ? "🛡️ <strong>Admin ক্ষমতা:</strong> আপনি নতুন Admin (সর্বোচ্চ ৩ জন), Teacher এবং Student ও Guardian যুক্ত ও ডিলিট করতে পারবেন এবং সবার Login ID ও Password দেখতে পারবেন।"
+        ? "🛡️ <strong>Admin ক্ষমতা:</strong> আপনি নতুন Admin (সর্বোচ্চ ৩ জন), Teacher এবং Student ও Guardian যুক্ত ও ডিলিট করতে পারবেন। পাসওয়ার্ড গোপনীয়তা রক্ষায় প্রত্যেকে নিজ নিজ অ্যাকাউন্টের আইডি-পাসওয়ার্ড দেখবেন।"
         : isTeacher
-        ? "👨‍🏫 <strong>Teacher ক্ষমতা:</strong> আপনি Student ও Guardian যুক্ত ও ডিলিট করতে পারবেন। Teacher যুক্ত করার ক্ষমতা শুধুমাত্র Admin-এর।"
+        ? "👨‍🏫 <strong>Teacher ক্ষমতা:</strong> আপনি Student ও Guardian যুক্ত ও ডিলিট করতে পারবেন।"
         : "🔒 <strong>নিয়ম:</strong> শুধুমাত্র Admin ও Teacher নতুন সদস্য যুক্ত ও ডিলিট করতে পারবেন।";
 
+      renderRolePageHeader();
+      renderMyPersonalCredentials();
+      renderRolePanelSwitcher();
       setupAttendance();
       populateAssStudents();
       updateStats();
@@ -1058,12 +1210,8 @@
         const pass = document.getElementById("newAdmPass").value.trim();
         if (!name || !email || !phone || !pass) return showToast("সব ঘর পূরণ করুন");
         db.users.push({ id: "u" + Date.now(), isDemo: false, qrCode: "BCC-ADM-" + Math.floor(100 + Math.random() * 900), role: "admin", name: name, email: email, phone: phone, whatsapp: whatsapp || phone, pass: pass, addedBy: currentUser.name });
-        document.getElementById("newAdmName").value = "";
-        document.getElementById("newAdmEmail").value = "";
-        document.getElementById("newAdmPhone").value = "";
-        document.getElementById("newAdmWhatsapp").value = "";
-        document.getElementById("newAdmPass").value = "";
-        saveDB(); renderUsers(); enforceAdminLimit();
+        ["newAdmName", "newAdmEmail", "newAdmPhone", "newAdmWhatsapp", "newAdmPass"].forEach(function(id) { document.getElementById(id).value = ""; });
+        saveDB(); renderUsers(); renderRolePanelSwitcher(); enforceAdminLimit();
         showToast("✅ নতুন Admin যুক্ত হয়েছে!");
       } else if (role === "teacher") {
         if (currentUser.role !== "admin") return showToast("❌ শুধুমাত্র Admin টিচার যুক্ত করতে পারবেন!");
@@ -1075,13 +1223,8 @@
         const pass = document.getElementById("newTchPass").value.trim();
         if (!name || !email || !phone || !pass) return showToast("সব ঘর পূরণ করুন");
         db.users.push({ id: "u" + Date.now(), isDemo: false, qrCode: "BCC-TCH-" + Math.floor(100 + Math.random() * 900), role: "teacher", name: name, extra: extra, email: email, phone: phone, whatsapp: whatsapp || phone, pass: pass, addedBy: currentUser.name });
-        document.getElementById("newTchName").value = "";
-        document.getElementById("newTchSubject").value = "";
-        document.getElementById("newTchEmail").value = "";
-        document.getElementById("newTchPhone").value = "";
-        document.getElementById("newTchWhatsapp").value = "";
-        document.getElementById("newTchPass").value = "";
-        saveDB(); renderUsers(); refreshAttTargets();
+        ["newTchName", "newTchSubject", "newTchEmail", "newTchPhone", "newTchWhatsapp", "newTchPass"].forEach(function(id) { document.getElementById(id).value = ""; });
+        saveDB(); renderUsers(); renderRolePanelSwitcher(); refreshAttTargets();
         showToast("✅ নতুন Teacher যুক্ত হয়েছে!");
       }
     }
@@ -1110,16 +1253,8 @@
           name: gName, extra: "Guardian of " + sName, email: gPhone + "@bujhar.com", phone: gPhone, whatsapp: gPhone, pass: gPass || sPass, addedBy: currentUser.name
         });
       }
-      document.getElementById("newStuName").value = "";
-      document.getElementById("newStuClass").value = "";
-      document.getElementById("newStuEmail").value = "";
-      document.getElementById("newStuPhone").value = "";
-      document.getElementById("newStuWhatsapp").value = "";
-      document.getElementById("newStuPass").value = "";
-      document.getElementById("newGdnName").value = "";
-      document.getElementById("newGdnPhone").value = "";
-      document.getElementById("newGdnPass").value = "";
-      saveDB(); renderUsers(); refreshAttTargets(); populateAssStudents();
+      ["newStuName", "newStuClass", "newStuEmail", "newStuPhone", "newStuWhatsapp", "newStuPass", "newGdnName", "newGdnPhone", "newGdnPass"].forEach(function(id) { document.getElementById(id).value = ""; });
+      saveDB(); renderUsers(); renderRolePanelSwitcher(); refreshAttTargets(); populateAssStudents();
       showToast("✅ Student ও Guardian যুক্ত হয়েছে!");
     }
 
@@ -1141,6 +1276,7 @@
       db.users = db.users.filter(function(u) { return u.id !== userId; });
       saveDB();
       renderUsers();
+      renderRolePanelSwitcher();
       refreshAttTargets();
       populateAssStudents();
       enforceAdminLimit();
@@ -1161,32 +1297,37 @@
       });
       saveDB();
       renderUsers();
+      renderRolePanelSwitcher();
       refreshAttTargets();
       populateAssStudents();
       enforceAdminLimit();
-      showToast("🧹 ডেমো সদস্যগুলো ডিলিট করা হয়েছে! এখন ফ্রেশ সদস্য যুক্ত করুন।");
+      showToast("🧹 ডেমো সদস্যগুলো ডিলিট করা হয়েছে!");
     }
-
-    function togglePass(id) { revealedPasswords[id] = !revealedPasswords[id]; renderUsers(); }
 
     function renderUsers() {
       const box = document.getElementById("usersDirectoryList");
       const isAdmin = currentUser.role === "admin";
       const isTeacher = currentUser.role === "teacher";
-      if (!db.users.length) {
-        box.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:8px 0;">কোনো সদস্য নেই। উপরে নতুন সদস্য যুক্ত করুন।</div>';
+      const visibleUsers = isAdmin
+        ? db.users
+        : isTeacher
+        ? db.users.filter(function(u) { return u.id === currentUser.id || u.role === "student" || u.role === "guardian"; })
+        : db.users.filter(function(u) { return u.id === currentUser.id; });
+
+      if (!visibleUsers.length) {
+        box.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:8px 0;">কোনো সদস্য নেই।</div>';
         return;
       }
-      box.innerHTML = db.users.map(function(u) {
-        const shown = revealedPasswords[u.id] !== false;
-        const credHtml = isAdmin
-          ? '<div class="cred-box">🔑 Login ID: ' + u.email + ' | ' + u.phone + ' • 🔐 Pass: <code>' + (shown ? u.pass : '••••') + '</code> <button type="button" class="btn btn-sm btn-outline" style="padding:2px 6px; font-size:10px;" onclick="togglePass(\'' + u.id + '\')">' + (shown ? 'Hide' : 'Show') + '</button></div>'
-          : '';
+      box.innerHTML = visibleUsers.map(function(u) {
+        const isSelf = u.id === currentUser.id;
         const canDelete = isAdmin || (isTeacher && (u.role === "student" || u.role === "guardian"));
         const delBtn = canDelete
           ? '<button type="button" class="btn btn-sm btn-danger" onclick="deleteUser(\'' + u.id + '\')">🗑️ ডিলিট</button>'
           : '';
-        return '<div class="list-item"><div style="flex:1;"><strong>' + u.name + '</strong> <span class="badge badge-blue">' + u.role.toUpperCase() + '</span>' + (u.isDemo ? ' <span class="badge badge-amber">Demo</span>' : '') + '<div style="font-size:11px; color:var(--muted);">QR: ' + (u.qrCode || '') + ' • 📞 ' + u.phone + '</div>' + credHtml + '</div><div>' + delBtn + '</div></div>';
+        const selfPassLine = isSelf
+          ? '<div class="cred-box">🔐 আপনার পাসওয়ার্ড: <code>' + u.pass + '</code></div>'
+          : '';
+        return '<div class="list-item"><div style="flex:1;"><strong>' + u.name + '</strong> <span class="badge badge-blue">' + u.role.toUpperCase() + '</span>' + (u.isDemo ? ' <span class="badge badge-amber">Demo</span>' : '') + '<div style="font-size:11px; color:var(--muted);">ID: ' + u.email + ' • 📞 ' + u.phone + '</div>' + selfPassLine + '</div><div>' + delBtn + '</div></div>';
       }).join("");
     }
 
@@ -1212,7 +1353,7 @@
     }
     function renderLinks() {
       document.getElementById("linksList").innerHTML = db.links.map(function(l, i) {
-        return '<div class="list-item"><div><span class="badge badge-blue">' + l.platform + '</span><div style="font-size:13px; font-weight:600;">' + l.title + '</div></div><button type="button" class="btn btn-sm btn-primary" onclick="openInAppPlayer(' + i + ')">▶️ দেখুন</button></div>';
+        return '<div class="list-item"><div><span class="badge badge-blue">' + l.platform + '</span><div style="font-size:13px; font-weight:600;">' + l.title + '</div></div><button type="button" class="btn btn-sm btn-primary" onclick="openInAppPlayer(' + i + ')">▶️ ক্লাস চালু</button></div>';
       }).join("");
     }
     function addResourceLink() {
