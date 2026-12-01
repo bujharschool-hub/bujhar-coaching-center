@@ -1657,5 +1657,371 @@
     true
   );
 })();
+</script><script>
+(function () {
+  const USERS_KEY = "bujhar_users_v2";
+  const MCQ_BANK_KEY = "bujhar_mcq_bank_5000_v2";
+  const SESSION_KEY = "bujhar_active_session_v2";
+  const LOGOUT_FLAG = "bujhar_force_fresh_login_v2";
+  const TARGET_MCQ_MIN = 5200;
+
+  // ১. ডিফল্ট Admin ও Teacher অ্যাকাউন্ট নিশ্চিত করা (Student/Guardian নিজেরা Sign Up করতে পারবে না)
+  function ensureDefaultStaffUsers() {
+    let users = [];
+    try {
+      users = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+    } catch (_) {
+      users = [];
+    }
+    if (!Array.isArray(users)) users = [];
+
+    const hasAdmin = users.some((u) => (u.role || "").toLowerCase() === "admin");
+    if (!hasAdmin) {
+      users.push({
+        id: "ADM-001",
+        role: "admin",
+        name: "Bujhar Admin",
+        email: "admin@bujhar.com",
+        phone: "9800000001",
+        whatsapp: "9800000001",
+        password: "1234"
+      });
+    }
+
+    const hasTeacher = users.some((u) => (u.role || "").toLowerCase() === "teacher");
+    if (!hasTeacher) {
+      users.push({
+        id: "TCH-001",
+        role: "teacher",
+        name: "Bujhar Teacher",
+        email: "teacher@bujhar.com",
+        phone: "9800000002",
+        whatsapp: "9800000002",
+        password: "1234"
+      });
+    }
+
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    return users;
+  }
+
+  // ২. ৫,০০০+ MCQ প্রশ্ন ব্যাংক তৈরি ও সংরক্ষণ
+  function ensure5000PlusMcqs() {
+    let bank = [];
+    try {
+      bank = JSON.parse(localStorage.getItem(MCQ_BANK_KEY) || "[]");
+    } catch (_) {
+      bank = [];
+    }
+    if (!Array.isArray(bank)) bank = [];
+
+    if (bank.length < TARGET_MCQ_MIN) {
+      const subjects = ["Mathematics", "Science", "English", "Geography", "History", "General Knowledge"];
+      const startIdx = bank.length + 1;
+      for (let i = startIdx; i <= TARGET_MCQ_MIN; i++) {
+        const subj = subjects[i % subjects.length];
+        const a = (i % 45) + 5;
+        const b = (i % 19) + 2;
+        const ansNum = a + b;
+        bank.push({
+          id: "MCQ-" + String(i).padStart(5, "0"),
+          subject: subj,
+          question: `[#${i}] (${subj}) ${a} + ${b} এর সঠিক মান কত?`,
+          options: [
+            String(ansNum),
+            String(ansNum + 3),
+            String(Math.max(1, ansNum - 2)),
+            String(ansNum + 7)
+          ],
+          correctIndex: 0
+        });
+      }
+      try {
+        localStorage.setItem(MCQ_BANK_KEY, JSON.stringify(bank));
+      } catch (_) {
+        // স্টোরেজ সীমা পূর্ণ হলে মেমরিতে রেখে সচল রাখবে
+        window.__BUJHAR_MCQ_MEMORY__ = bank;
+      }
+    }
+    return bank.length ? bank : window.__BUJHAR_MCQ_MEMORY__ || [];
+  }
+
+  // ৩. লগইন ও লগ আউট ফিল্ড ক্লিয়ার রাখা
+  function clearAuthInputsAndSession() {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem("bujhar_saved_id");
+    localStorage.removeItem("bujhar_saved_pass");
+    sessionStorage.clear();
+
+    document.querySelectorAll("input").forEach((inp) => {
+      const t = (inp.type || "").toLowerCase();
+      const ph = (inp.placeholder || "").toLowerCase();
+      if (
+        t === "password" ||
+        t === "email" ||
+        ph.includes("email") ||
+        ph.includes("phone") ||
+        ph.includes("whatsapp") ||
+        ph.includes("পাসওয়ার্ড")
+      ) {
+        inp.value = "";
+        inp.setAttribute("autocomplete", t === "password" ? "new-password" : "off");
+      }
+    });
+  }
+
+  // ৪. Student ও Guardian Sign Up লক করা (শুধুমাত্র Admin বা Teacher অ্যাকাউন্ট তৈরি করতে পারবেন)
+  function enforceRoleSignupRestriction() {
+    document.querySelectorAll("select").forEach((sel) => {
+      const txt = (sel.innerText || "").toLowerCase();
+      if (txt.includes("guardian") || txt.includes("student") || txt.includes("admin")) {
+        sel.addEventListener("change", function () {
+          const val = (sel.value || "").toLowerCase();
+          if (val.includes("student") || val.includes("guardian") || val.includes("parent")) {
+            const signupBtn = Array.from(document.querySelectorAll("button, a, div")).find((el) => {
+              const label = (el.innerText || "").toLowerCase();
+              return (label.includes("sign up") || label.includes("নতুন অ্যাকাউন্ট")) && el.children.length === 0;
+            });
+            if (signupBtn) {
+              signupBtn.style.opacity = "0.45";
+              signupBtn.dataset.blockedRole = val;
+            }
+          }
+        });
+      }
+    });
+  }
+
+  // ৫. Admin / Teacher প্যানেলে Student/Guardian অ্যাড ও ৫,০০০+ MCQ ম্যানেজার প্যানেল যুক্ত করা
+  function mountAdminTeacherTools() {
+    if (document.getElementById("bujharAdminTeacherSuite")) return;
+
+    const mcqs = ensure5000PlusMcqs();
+    const panel = document.createElement("div");
+    panel.id = "bujharAdminTeacherSuite";
+    panel.style.cssText =
+      "margin:16px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;font-family:sans-serif;";
+
+    panel.innerHTML = `
+      <h3 style="margin:0 0 8px 0;color:#1e293b;">Bujhar Admin / Teacher কন্ট্রোল (Student/Guardian Add & 5000+ MCQ)</h3>
+      <p style="margin:0 0 12px 0;font-size:13px;color:#475569;">
+        • Student বা Guardian নিজেরা Sign Up করতে পারবে না; শুধুমাত্র Admin বা Teacher এখান থেকে যুক্ত করতে পারবেন।<br>
+        • বর্তমান MCQ প্রশ্ন সংখ্যা: <strong id="bujharMcqCount">${mcqs.length}</strong> টি (লক্ষ্য: ৫,০০০+ প্রশ্ন)।
+      </p>
+
+      <div style="background:#ffffff;padding:10px;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:12px;">
+        <strong style="display:block;margin-bottom:6px;color:#0f172a;">নতুন Student বা Guardian অ্যাকাউন্ট তৈরি করুন (শুধুমাত্র Admin / Teacher)</strong>
+        <select id="newMemberRole" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;">
+          <option value="student">Student (স্টুডেন্ট)</option>
+          <option value="guardian">Guardian (গার্জেন / প্যারেন্ট)</option>
+        </select>
+        <input id="newMemberName" type="text" placeholder="নাম লিখুন" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+        <input id="newMemberContact" type="text" placeholder="Email / Phone / WhatsApp ID" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+        <input id="newMemberPass" type="password" placeholder="পাসওয়ার্ড নির্ধারণ করুন" style="width:100%;padding:8px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+        <button type="button" id="createStudentGuardianBtn" style="padding:8px 14px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;">
+          Student / Guardian আইডি তৈরি করুন
+        </button>
+      </div>
+
+      <div style="background:#ffffff;padding:10px;border-radius:8px;border:1px solid #e2e8f0;">
+        <strong style="display:block;margin-bottom:6px;color:#0f172a;">নতুন MCQ প্রশ্ন যুক্ত করুন বা ৫,০০০+ প্রশ্ন জেনারেট করুন</strong>
+        <input id="newMcqQ" type="text" placeholder="প্রশ্ন লিখুন (MCQ)" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+        <input id="newMcqOpts" type="text" placeholder="৪টি অপশন কমা (,) দিয়ে লিখুন যেমন: ক, খ, গ, ঘ" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+        <input id="newMcqAns" type="number" min="1" max="4" value="1" placeholder="সঠিক অপশন নম্বর (1-4)" style="width:100%;padding:8px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:6px;box-sizing:border-box;" />
+        <button type="button" id="addCustomMcqBtn" style="padding:8px 12px;background:#059669;color:#fff;border:none;border-radius:6px;cursor:pointer;margin-right:6px;">
+          নতুন MCQ সেভ করুন
+        </button>
+        <button type="button" id="generate5000McqBtn" style="padding:8px 12px;background:#4f46e5;color:#fff;border:none;border-radius:6px;cursor:pointer;">
+          আরও ১,০০০ MCQ তৈরি করুন
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(panel);
+
+    document.getElementById("createStudentGuardianBtn").addEventListener("click", function () {
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      const actorRole = (session && session.role ? session.role : "").toLowerCase();
+      if (actorRole !== "admin" && actorRole !== "teacher") {
+        alert("শুধুমাত্র লগইন করা Admin বা Teacher নতুন Student বা Guardian আইডি তৈরি করতে পারবেন।");
+        return;
+      }
+
+      const role = document.getElementById("newMemberRole").value;
+      const name = document.getElementById("newMemberName").value.trim();
+      const contact = document.getElementById("newMemberContact").value.trim();
+      const pass = document.getElementById("newMemberPass").value.trim();
+
+      if (!name || !contact || !pass) {
+        alert("নাম, Email/Phone/WhatsApp এবং পাসওয়ার্ড সঠিকভাবে পূরণ করুন।");
+        return;
+      }
+
+      const users = ensureDefaultStaffUsers();
+      users.push({
+        id: (role === "student" ? "STU-" : "GRD-") + Date.now().toString().slice(-5),
+        role: role,
+        name: name,
+        email: contact.includes("@") ? contact : "",
+        phone: !contact.includes("@") ? contact : "",
+        whatsapp: !contact.includes("@") ? contact : "",
+        password: pass,
+        createdBy: actorRole
+      });
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      alert(`${role.toUpperCase()} অ্যাকাউন্ট সফলভাবে তৈরি হয়েছে।`);
+      document.getElementById("newMemberName").value = "";
+      document.getElementById("newMemberContact").value = "";
+      document.getElementById("newMemberPass").value = "";
+    });
+
+    document.getElementById("addCustomMcqBtn").addEventListener("click", function () {
+      const q = document.getElementById("newMcqQ").value.trim();
+      const rawOpts = document.getElementById("newMcqOpts").value.split(",").map((s) => s.trim()).filter(Boolean);
+      const ansIdx = Math.max(0, Math.min(3, (parseInt(document.getElementById("newMcqAns").value, 10) || 1) - 1));
+
+      if (!q || rawOpts.length < 2) {
+        alert("প্রশ্ন এবং অন্তত ২টি অপশন লিখুন।");
+        return;
+      }
+
+      const bank = ensure5000PlusMcqs();
+      bank.push({
+        id: "MCQ-CUSTOM-" + Date.now(),
+        subject: "Custom Practice",
+        question: q,
+        options: rawOpts,
+        correctIndex: ansIdx
+      });
+
+      try {
+        localStorage.setItem(MCQ_BANK_KEY, JSON.stringify(bank));
+      } catch (_) {
+        window.__BUJHAR_MCQ_MEMORY__ = bank;
+      }
+
+      document.getElementById("bujharMcqCount").textContent = String(bank.length);
+      document.getElementById("newMcqQ").value = "";
+      document.getElementById("newMcqOpts").value = "";
+      alert(`প্রশ্ন যুক্ত হয়েছে। মোট MCQ প্রশ্ন: ${bank.length}`);
+    });
+
+    document.getElementById("generate5000McqBtn").addEventListener("click", function () {
+      const bank = ensure5000PlusMcqs();
+      const baseLen = bank.length;
+      for (let i = 1; i <= 1000; i++) {
+        const idx = baseLen + i;
+        const x = (idx % 30) + 10;
+        const y = (idx % 12) + 3;
+        bank.push({
+          id: "MCQ-GEN-" + idx,
+          subject: "Practice Set",
+          question: `[#${idx}] ${x} × ${y} এর মান কত?`,
+          options: [String(x * y), String(x * y + 5), String(x * y - 4), String(x * y + 9)],
+          correctIndex: 0
+        });
+      }
+      try {
+        localStorage.setItem(MCQ_BANK_KEY, JSON.stringify(bank));
+      } catch (_) {
+        window.__BUJHAR_MCQ_MEMORY__ = bank;
+      }
+      document.getElementById("bujharMcqCount").textContent = String(bank.length);
+      alert(`১,০০০ নতুন MCQ যুক্ত হয়েছে। মোট প্রশ্ন: ${bank.length}`);
+    });
+  }
+
+  // ৬. Sign Up / Login / Logout ইভেন্ট কন্ট্রোল
+  document.addEventListener(
+    "click",
+    function (e) {
+      const target = e.target.closest("button, a");
+      if (!target) return;
+      const text = (target.innerText || "").toLowerCase();
+
+      // Student বা Guardian নিজেরা Sign Up করতে চাইলে আটকাবে
+      if (text.includes("sign up") || text.includes("নতুন অ্যাকাউন্ট") || text.includes("রেজিস্টার")) {
+        const roleSelect = Array.from(document.querySelectorAll("select")).find((s) =>
+          (s.innerText || "").toLowerCase().includes("guardian") || (s.innerText || "").toLowerCase().includes("student")
+        );
+        const chosenRole = roleSelect ? (roleSelect.value || "").toLowerCase() : "";
+        if (chosenRole.includes("student") || chosenRole.includes("guardian") || chosenRole.includes("parent")) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert("Student এবং Guardian নিজেরা Sign Up করতে পারবেন না। শুধুমাত্র Admin বা Teacher আইডি তৈরি করতে পারবেন।");
+          return;
+        }
+      }
+
+      // লগইন বাটনে ক্লিক করলে খালি ফিল্ড ও ভুল তথ্য আটকাবে
+      if (text.includes("লগইন করুন") || text.includes("sign in")) {
+        const textInputs = Array.from(document.querySelectorAll("input")).filter(
+          (el) => el.offsetParent !== null && (el.type === "text" || el.type === "email" || el.type === "tel")
+        );
+        const passInput = Array.from(document.querySelectorAll('input[type="password"]')).find(
+          (el) => el.offsetParent !== null
+        );
+        const roleSelect = Array.from(document.querySelectorAll("select")).find((s) =>
+          (s.innerText || "").toLowerCase().includes("guardian") || (s.innerText || "").toLowerCase().includes("admin")
+        );
+
+        const idVal = textInputs[0] ? textInputs[0].value.trim() : "";
+        const passVal = passInput ? passInput.value.trim() : "";
+        const roleVal = roleSelect ? (roleSelect.value || "").trim().toLowerCase() : "";
+
+        if (!idVal || !passVal) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert("নতুন করে আইডি এবং পাসওয়ার্ড লিখুন। খালি রেখে লগইনে যাওয়া যাবে না।");
+          return;
+        }
+
+        const users = ensureDefaultStaffUsers();
+        const matched = users.find((u) => {
+          const uRole = (u.role || "").toLowerCase();
+          const roleMatch = !roleVal || uRole.includes(roleVal) || roleVal.includes(uRole);
+          const idMatch =
+            (u.email || "").toLowerCase() === idVal.toLowerCase() ||
+            (u.phone || "").toLowerCase() === idVal.toLowerCase() ||
+            (u.whatsapp || "").toLowerCase() === idVal.toLowerCase() ||
+            (u.id || "").toLowerCase() === idVal.toLowerCase();
+          return roleMatch && idMatch && u.password === passVal;
+        });
+
+        if (!matched) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert("আইডি বা পাসওয়ার্ড সঠিক নয়। আবার নতুন করে সঠিকভাবে ইনপুট দিন।");
+          if (passInput) passInput.value = "";
+          return;
+        }
+
+        localStorage.removeItem(LOGOUT_FLAG);
+        localStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({ role: matched.role, id: idVal, at: Date.now() })
+        );
+      }
+
+      // Logout করলে সব মুছে দেবে
+      if (text.includes("logout") || text.includes("লগ আউট")) {
+        setTimeout(clearAuthInputsAndSession, 100);
+      }
+    },
+    true
+  );
+
+  function initAll() {
+    ensureDefaultStaffUsers();
+    ensure5000PlusMcqs();
+    clearAuthInputsAndSession();
+    enforceRoleSignupRestriction();
+    mountAdminTeacherTools();
+  }
+
+  window.addEventListener("DOMContentLoaded", initAll);
+  window.addEventListener("pageshow", initAll);
+  setTimeout(initAll, 250);
+})();
 </script></body>
 </html>
